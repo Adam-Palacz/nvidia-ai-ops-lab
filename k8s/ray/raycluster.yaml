@@ -1,0 +1,81 @@
+apiVersion: ray.io/v1
+kind: RayCluster
+metadata:
+  name: nvidia-lab-ray
+  namespace: default
+spec:
+  rayVersion: "2.52.0"
+  headGroupSpec:
+    rayStartParams:
+      num-cpus: "0"
+    template:
+      spec:
+        nodeSelector:
+          kubernetes.io/hostname: apailegion
+        containers:
+          - name: ray-head
+            image: rayproject/ray:2.52.0
+            resources:
+              requests:
+                cpu: "500m"
+                memory: 1Gi
+              limits:
+                cpu: "1"
+                memory: 2Gi
+  workerGroupSpecs:
+    - groupName: jetson
+      replicas: 1
+      minReplicas: 1
+      maxReplicas: 1
+      rayStartParams:
+        num-gpus: "1"
+        resources: '"{\"JETSON\": 1}"'
+      template:
+        spec:
+          runtimeClassName: nvidia
+          nodeSelector:
+            kubernetes.io/hostname: adamp
+          containers:
+            # Official Ray GPU images are amd64-only; Jetson stays on the
+            # multi-arch CPU image and uses the NVIDIA runtime for /dev.
+            - name: ray-worker
+              image: rayproject/ray:2.52.0
+              env:
+                - name: NVIDIA_DRIVER_CAPABILITIES
+                  value: compute,utility
+              resources:
+                requests:
+                  cpu: "1"
+                  memory: 1Gi
+                  nvidia.com/gpu: "1"
+                limits:
+                  cpu: "2"
+                  memory: 2Gi
+                  nvidia.com/gpu: "1"
+    - groupName: rtx
+      replicas: 1
+      minReplicas: 1
+      maxReplicas: 1
+      rayStartParams:
+        num-gpus: "1"
+        resources: '"{\"RTX\": 1}"'
+      template:
+        spec:
+          runtimeClassName: nvidia
+          nodeSelector:
+            kubernetes.io/hostname: apailegion
+          containers:
+            - name: ray-worker
+              image: rayproject/ray:2.52.0-gpu
+              env:
+                - name: NVIDIA_DRIVER_CAPABILITIES
+                  value: compute,utility
+              resources:
+                requests:
+                  cpu: "1"
+                  memory: 1Gi
+                  nvidia.com/gpu: "1"
+                limits:
+                  cpu: "2"
+                  memory: 2Gi
+                  nvidia.com/gpu: "1"
