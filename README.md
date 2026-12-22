@@ -21,7 +21,13 @@ The Tailscale link is the underlay for Flannel VXLAN. It replaces direct VXLAN
 over WSL mirrored networking, which did not deliver inbound UDP 8472 traffic
 from the LAN to WSL.
 
-## Current status
+## Roadmap
+
+The [roadmap](ROADMAP.md) tracks the work through P7. The next milestone
+covers a baseline review, a single-GPU vLLM benchmark and failure diagnosis.
+See the [validation plan](docs/validation-plan.md) for tasks and evidence.
+
+## Validated baseline
 
 - ResNet18 TensorRT FP32/FP16 benchmarks on Jetson are complete and reproducible.
 - The two-node, mixed-architecture K3s cluster is connected through Tailscale.
@@ -29,7 +35,8 @@ from the LAN to WSL.
 - NVIDIA Container Runtime and Device Plugin expose one GPU on each node.
 - CUDA workloads pass on Jetson Orin and RTX 5070; the PyTorch matrix
   multiplication test passes on the Legion worker.
-- Cross-node PyTorch `all_reduce` passes over Gloo/TCP.
+- Cross-node PyTorch `all_reduce` passed on CPU tensors over Gloo/TCP.
+  This test covers collective communication only. GPU DDP remains planned.
 - NCCL is not supported on Jetson Orin. The tested NCCL 2.30 build fails during
   NVML P2P discovery, so mixed Jetson/RTX distributed workloads use Gloo.
 
