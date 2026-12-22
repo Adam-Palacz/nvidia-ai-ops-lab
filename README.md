@@ -1,25 +1,42 @@
 # NVIDIA AI Ops Lab
 
-Hands-on NVIDIA GPU, inference, and Kubernetes operations across two different
-architectures:
+A hands-on **Distributed AI Factory Lab** spanning heterogeneous NVIDIA
+hardware, Kubernetes orchestration, inference optimization, distributed
+compute, and full-lifecycle AI engineering:
 
 ```text
-Jetson Orin Nano (ARM64, K3s control-plane)
+Jetson Orin Nano (ARM64, 8 GB unified, K3s control-plane)
                     │
-             Tailscale underlay
+             Tailscale underlay (WireGuard + Flannel VXLAN)
                     │
-Legion WSL2 (AMD64, RTX 5070, K3s agent)
+Legion WSL2 (AMD64, RTX 5070 8 GB VRAM, K3s agent)
                     │
-                   K3s
+                   K3s + NVIDIA Device Plugin
                     │
-          NVIDIA Device Plugin
+         KubeRay · PyTorch · TensorRT · Triton
                     │
-              GPU workloads
+        Planned: NeMo · vLLM · NemoClaw · DSX · Go Operator
 ```
 
-The Tailscale link is the underlay for Flannel VXLAN. It replaces direct VXLAN
-over WSL mirrored networking, which did not deliver inbound UDP 8472 traffic
-from the LAN to WSL.
+The Tailscale link is the underlay for Flannel VXLAN ([ADR-0001](docs/adr/0001-tailscale-vxlan-underlay.md)).
+It replaces direct VXLAN over WSL mirrored networking, which did not deliver
+inbound UDP 8472 traffic from the LAN to WSL, and also enables cross-continent
+cluster operation.
+
+## Project Documentation (Spec Driven Development)
+
+- [Architecture](docs/architecture.md) — 7-layer Distributed AI Factory Lab
+  vision, verified vs. planned compute tiers, and hardware feasibility matrix
+- [Roadmap](docs/roadmap.md) — 8-phase roadmap from infrastructure foundation
+  to adaptive compute orchestration and Physical/Space AI
+- [SDD Methodology & Templates](docs/sdd/methodology.md) — spec, ADR, and
+  experiment workflow
+- [Architecture Decision Records](docs/adr/README.md) — recorded platform and
+  architecture trade-offs
+- [Experiment Journal](docs/experiments/README.md) — measured benchmarks and
+  live validation logs
+- [K3s Cluster Runbook](docs/k3s-cluster.md) — setup, validation, and
+  troubleshooting
 
 ## Roadmap
 
@@ -51,16 +68,24 @@ control-plane and Tailscale being online.
 
 ```text
 cuda/vector-add/              CUDA kernel and CPU/GPU benchmark
-docs/k3s-cluster.md           Cluster architecture, decisions, and runbook
-k8s/                          GPU and networking Kubernetes manifests
+docs/
+  architecture.md             7-layer target architecture & hardware matrix
+  roadmap.md                  8-phase roadmap & exit criteria
+  k3s-cluster.md              Cluster runbook & troubleshooting
+  adr/                        Architecture Decision Records (ADR-0001+)
+  experiments/                Chronological experiment journal (EX-001+)
+  sdd/                        Spec Driven Development methodology & templates
+  specs/                      Feature & experiment specifications
+k8s/                          GPU, networking, distributed PyTorch, and Ray manifests
 scripts/                      K3s, Tailscale, and NVIDIA runtime bootstrap
-inference/resnet18/           Phase 1 TensorRT inference pipeline
+inference/resnet18/           Phase 01 TensorRT, FastAPI, Triton & telemetry pipeline
 ```
 
 Generated models, TensorRT engines, kubeconfigs, credentials, virtual
-environments, and profiler reports are intentionally excluded from Git.
+environments, and profiler reports are intentionally excluded from Git
+([ADR-0004](docs/adr/0004-per-device-tensorrt-engines.md)).
 
-## Cluster quick start
+## Cluster Quick Start
 
 The scripts discover the local Tailscale IPv4 address. The agent token is passed
 only through the environment and must not be committed.
@@ -84,10 +109,10 @@ Install the device plugin and run the GPU checks by following
 Operational details and troubleshooting are in
 [`docs/k3s-cluster.md`](docs/k3s-cluster.md).
 
-## Phase 1: TensorRT inference
+## Phase 01: TensorRT Inference
 
-Phase 1 exports ResNet18 to ONNX, builds strict FP32 and FP16 TensorRT engines,
-serves inference through FastAPI, and exposes Prometheus/Grafana telemetry.
+Exports ResNet18 to ONNX, builds strict FP32 and FP16 TensorRT engines,
+serves inference through FastAPI, and exposes Prometheus/Grafana telemetry:
 
 ```bash
 cd inference/resnet18
