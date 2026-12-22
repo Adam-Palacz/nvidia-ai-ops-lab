@@ -45,7 +45,7 @@ seven layers.
 
 | Node | Role | CPU Arch | GPU | Memory | Runtime / Network |
 |---|---|---|---|---|---|
-| `adamp` | K3s control-plane, edge AI node | `arm64` | Jetson Orin Nano (Tegra) | 8 GB unified | JetPack / TensorRT 10.16.2, Tailscale `100.101.234.11` |
+| `adamp` | K3s control-plane, edge AI node | `arm64` | Jetson Orin Nano (Tegra) | 8 GB unified | Jetson Linux R39.2.1 (JetPack), driver 595.78 / CUDA 13.2, TensorRT 10.16.2, Tailscale `100.101.234.11` |
 | `apailegion` | K3s GPU worker, Ray head + RTX worker | `amd64` | NVIDIA GeForce RTX 5070 Laptop GPU | 8151 MiB (~8 GB) VRAM | Ubuntu 24.04 on WSL2 (`/dev/dxg`), Tailscale `100.112.18.72` |
 
 Cluster overlay: Flannel VXLAN over `tailscale0` (`10.42.0.0/16`). See
