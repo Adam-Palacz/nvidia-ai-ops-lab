@@ -23,9 +23,13 @@ from the LAN to WSL.
 
 ## Roadmap
 
-The [roadmap](ROADMAP.md) tracks the work through P7. The next milestone
+The [roadmap](ROADMAP.md) tracks the work through P11. The next milestone
 covers a baseline review, a single-GPU vLLM benchmark and failure diagnosis.
 See the [validation plan](docs/validation-plan.md) for tasks and evidence.
+
+For deeper work, use the [experiment backlog](docs/experiments.md) to pick
+a controlled comparison and the [compute guide](docs/compute.md) to decide
+whether local hardware, simulation or a physical cluster can answer it.
 
 ## Validated baseline
 
