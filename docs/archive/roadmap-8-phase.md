@@ -1,10 +1,14 @@
 # Roadmap: Distributed AI Factory Lab
 
+> [!NOTE]
+> **Archived.** This 8-phase roadmap is superseded by the current
+> [P0–P11 roadmap](../../ROADMAP.md). Kept for historical reference.
+
 This roadmap defines the eight phases of **NVIDIA AI Ops Lab** from verified
 local foundations to an adaptive, multi-tier AI Factory platform.
 
 Each phase is executed in **vertical slices** following
-[Spec Driven Development](sdd/methodology.md): write a concise spec, record
+[Spec Driven Development](../sdd/methodology.md): write a concise spec, record
 architectural decisions in `docs/adr/`, implement, validate with reproducible
 checks, and log measured outcomes in `docs/experiments/`.
 
@@ -43,12 +47,12 @@ checks, and log measured outcomes in `docs/experiments/`.
 ### Phase 02 — Distributed Computing (`In Progress`)
 **Delivered:**
 - Cross-node PyTorch `all_reduce` over Gloo/TCP (`k8s/distributed/gloo-cross-node-test.yaml`).
-- Root-cause characterization of NCCL unavailability on Jetson Orin ([ADR-0003](adr/0003-gloo-over-nccl-for-mixed-jetson-rtx.md)).
+- Root-cause characterization of NCCL unavailability on Jetson Orin ([ADR-0003](../adr/0003-gloo-over-nccl-for-mixed-jetson-rtx.md)).
 - Initial `RayCluster` manifest and heterogeneous task placement probe (`k8s/ray/`).
 
 **Exit criteria for local milestone:**
-- [x] Verify KubeRay operator + `nvidia-lab-ray` cluster health across `apailegion` and `adamp` (verified over ~324 ms WAN Tailscale link — [EX-005](experiments/README.md#ex-005--wan-live-health-check--kuberay-cluster-verification)).
-- [x] Pass `k8s/ray/hetero_probe.py` showing distinct `JETSON` and `RTX` placement with GPU visibility ([EX-006](experiments/README.md#ex-006--heterogeneous-ray-task-scheduling-jetson--rtx)).
+- [x] Verify KubeRay operator + `nvidia-lab-ray` cluster health across `apailegion` and `adamp` (verified over ~324 ms WAN Tailscale link — [EX-005](../experiments/README.md#ex-005--wan-live-health-check--kuberay-cluster-verification)).
+- [x] Pass `k8s/ray/hetero_probe.py` showing distinct `JETSON` and `RTX` placement with GPU visibility ([EX-006](../experiments/README.md#ex-006--heterogeneous-ray-task-scheduling-jetson--rtx)).
 - [ ] Run one real multi-stage Ray workload (e.g., preprocessing/scoring split or fine-tuning job) instead of synthetic pings only.
 - [x] Document and commit `k8s/ray/` + experiment log entry.
 

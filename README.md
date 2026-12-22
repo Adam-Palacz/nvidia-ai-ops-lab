@@ -27,8 +27,6 @@ cluster operation.
 
 - [Architecture](docs/architecture.md) — 7-layer Distributed AI Factory Lab
   vision, verified vs. planned compute tiers, and hardware feasibility matrix
-- [Roadmap](docs/roadmap.md) — 8-phase roadmap from infrastructure foundation
-  to adaptive compute orchestration and Physical/Space AI
 - [SDD Methodology & Templates](docs/sdd/methodology.md) — spec, ADR, and
   experiment workflow
 - [Architecture Decision Records](docs/adr/README.md) — recorded platform and
@@ -70,8 +68,8 @@ control-plane and Tailscale being online.
 cuda/vector-add/              CUDA kernel and CPU/GPU benchmark
 docs/
   architecture.md             7-layer target architecture & hardware matrix
-  roadmap.md                  8-phase roadmap & exit criteria
   k3s-cluster.md              Cluster runbook & troubleshooting
+  archive/                    Superseded documents (8-phase roadmap)
   adr/                        Architecture Decision Records (ADR-0001+)
   experiments/                Chronological experiment journal (EX-001+)
   sdd/                        Spec Driven Development methodology & templates
