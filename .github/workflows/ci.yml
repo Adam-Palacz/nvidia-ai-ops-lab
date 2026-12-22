@@ -1,0 +1,104 @@
+name: CI
+
+# P0-T03: CPU-only CI. Verifies relative Markdown links, shell syntax and
+# Kubernetes manifests, and proves each check rejects a deliberately invalid
+# fixture. No GPU is required and no GPU behaviour is claimed here.
+#
+# See docs/validation-plan.md (P0.3 / P0-T03) and specs/task-registry.json.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  markdown-links:
+    name: Markdown relative links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check relative Markdown links and anchors
+        run: python3 .github/scripts/check_markdown_links.py .
+
+  shell-syntax:
+    name: Shell syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install shellcheck (pinned v0.10.0)
+        run: |
+          curl -sSL https://github.com/koalaman/shellcheck/releases/download/v0.10.0/shellcheck-v0.10.0.linux.x86_64.tar.xz -o /tmp/shellcheck.tar.xz
+          tar -xJf /tmp/shellcheck.tar.xz -C /tmp
+          sudo install -m 0755 /tmp/shellcheck-v0.10.0/shellcheck /usr/local/bin/shellcheck
+      - name: bash -n (syntax)
+        run: |
+          for f in scripts/*.sh; do
+            echo "bash -n $f"
+            bash -n "$f"
+          done
+      - name: shellcheck
+        run: shellcheck scripts/*.sh
+
+  k8s-manifests:
+    name: Kubernetes manifests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install kubeconform (pinned v0.6.7)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz -o /tmp/kubeconform.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+      - name: Validate standard manifests (strict)
+        run: |
+          kubeconform -strict -summary \
+            -ignore-filename-pattern "values\.yaml" \
+            -ignore-filename-pattern "raycluster\.yaml" \
+            k8s/
+      - name: Validate RayCluster (schema not bundled)
+        run: kubeconform -ignore-missing-schemas -summary k8s/ray/
+
+  negative-fixtures:
+    name: Negative fixtures
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install kubeconform (pinned v0.6.7)
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz -o /tmp/kubeconform.tar.gz
+          tar -xzf /tmp/kubeconform.tar.gz -C /tmp kubeconform
+          sudo install -m 0755 /tmp/kubeconform /usr/local/bin/kubeconform
+      - name: Markdown checker rejects a broken link
+        run: |
+          tmp="$(mktemp -d)"
+          printf '[broken](does-not-exist.md)\n' > "$tmp/bad.md"
+          if python3 .github/scripts/check_markdown_links.py "$tmp"; then
+            echo "FAIL: markdown checker accepted a broken link" >&2
+            exit 1
+          fi
+          echo "PASS: markdown checker rejected a broken link"
+      - name: bash -n rejects a syntax error
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'if true; then\n  echo missing-fi\n' > "$tmp/bad.sh"
+          if bash -n "$tmp/bad.sh"; then
+            echo "FAIL: bash -n accepted invalid syntax" >&2
+            exit 1
+          fi
+          echo "PASS: bash -n rejected invalid syntax"
+      - name: kubeconform rejects an invalid manifest
+        run: |
+          tmp="$(mktemp -d)"
+          printf 'apiVersion: v1\nkind: Pod\nmetadata:\n  name: bad\nspec:\n  bogusField: true\n  containers:\n    - name: c\n      image: alpine\n' > "$tmp/bad.yaml"
+          if kubeconform -strict -summary "$tmp"; then
+            echo "FAIL: kubeconform accepted an invalid manifest" >&2
+            exit 1
+          fi
+          echo "PASS: kubeconform rejected an invalid manifest"
