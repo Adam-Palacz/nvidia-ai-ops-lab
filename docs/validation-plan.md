@@ -2,6 +2,10 @@
 
 [Roadmap](../ROADMAP.md) · [Cluster runbook](k3s-cluster.md)
 
+This checklist defines the January 8 scope. The additional P2 and P3
+[experiments](experiments.md) are follow-ups. Consult the [compute guide](compute.md)
+before moving a test off the local cluster.
+
 A checked item indicates documented evidence. Historical results retain their
 original dates. For new runs, record the date, Git revision, host, command,
 expected result, observed result and a link to sanitized output.

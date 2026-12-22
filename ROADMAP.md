@@ -16,6 +16,22 @@ when a reviewer can follow the linked evidence and explain its limits.
 | P5 · Observability | Deferred | Correlate latency with DCGM on supported GPUs and Jetson telemetry on edge hardware. Validate a bottleneck with a profiler trace. |
 | P6 · Production operations | Deferred | Measure scaling under load, then demonstrate recovery and model rollback against declared service targets. |
 | P7 · Consulting demo | Deferred | Publish a sanitized architecture walkthrough, benchmark report and incident review that another engineer can reproduce. |
+| P8 · AI networking and HPC | Deferred | Rehearse a fabric failure in simulation. On two physical hosts verify the RDMA path and compare collective performance with sockets. Report InfiniBand and RoCE separately. |
+| P9 · GPU kernels | Deferred | Check a CUDA and a Triton kernel against a reference and explain performance with measured memory traffic. |
+| P10 · Post-training | Deferred | Compare LoRA and QLoRA on a held-out task, including serving quality, memory and cost. |
+| P11 · Edge deployment | Deferred | Deploy the same model revision on Jetson and RTX, verify output parity within tolerance and demonstrate offline rollback. |
+
+## Deep dives after the first milestone
+
+The [experiment backlog](docs/experiments.md) expands P2 into LLM optimization,
+P3 into full-stack diagnosis, P4 into parallelism, P5 into profiling and P6
+into production economics. Only the [original P0–P3 checks](docs/validation-plan.md)
+count toward January 8. The extra experiments are optional until selected.
+
+Choose one question at a time. Start with P2-A and P5-A on one GPU. Use a
+single multi-GPU host for P4-A before attempting P8-C across hosts. P8-A can
+run independently. P7 packages verified results as they become available.
+The [compute guide](docs/compute.md) defines prerequisites and stop conditions.
 
 ## Milestone schedule
 
