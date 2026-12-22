@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "tasks": {
+    "P0-T01": {
+      "NV-001": "docs/specs/pilot-requirements.md"
+    },
+    "P0-T02": {
+      "NV-002": "docs/specs/pilot-requirements.md"
+    },
+    "P0-T03": {
+      "NV-003": "docs/specs/pilot-requirements.md"
+    },
+    "P0-T04": {
+      "NV-004": "docs/specs/pilot-requirements.md"
+    },
+    "P0-T05": {
+      "NV-005": "docs/specs/pilot-requirements.md"
+    },
+    "P1-T04": {
+      "NV-006": "docs/specs/pilot-requirements.md"
+    },
+    "P2-T01": {
+      "NV-007": "docs/specs/pilot-requirements.md"
+    },
+    "P2-T02": {
+      "NV-008": "docs/specs/pilot-requirements.md"
+    },
+    "P2-T03": {
+      "NV-009": "docs/specs/pilot-requirements.md"
+    },
+    "P3-T01": {
+      "NV-010": "docs/specs/pilot-requirements.md"
+    },
+    "P3-T02": {
+      "NV-011": "docs/specs/pilot-requirements.md"
+    }
+  }
+}

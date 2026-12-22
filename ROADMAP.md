@@ -8,7 +8,7 @@ when a reviewer can follow the linked evidence and explain its limits.
 
 | Phase | State | Exit criteria |
 | --- | --- | --- |
-| P0 · Repository audit | In progress | Map existing work to requirements, review gaps with SpecOps and SpecGate, and demonstrate CPU-only CI on a pull request. |
+| P0 · Repository audit | In progress | Adopt existing SDD conventions with a pinned, deterministic SpecGate pilot, demonstrate CPU-only CI, and review the first P2 implementation PR. |
 | P1 · GPU and cluster baseline | Historical results available | Review the [TensorRT measurements](inference/resnet18/RESULTS.md) and [K3s runbook](docs/k3s-cluster.md). Record the date and scope of each check. |
 | P2 · LLM serving | Planned | Serve one pinned model with vLLM on one GPU. Publish reproducible latency, throughput and memory results for two concurrency levels. |
 | P3 · Failure diagnosis | Planned | Reproduce two isolated failures, identify the first failing layer and verify recovery. |
@@ -20,6 +20,14 @@ when a reviewer can follow the linked evidence and explain its limits.
 | P9 · GPU kernels | Deferred | Check a CUDA and a Triton kernel against a reference and explain performance with measured memory traffic. |
 | P10 · Post-training | Deferred | Compare LoRA and QLoRA on a held-out task, including serving quality, memory and cost. |
 | P11 · Edge deployment | Deferred | Deploy the same model revision on Jetson and RTX, verify output parity within tolerance and demonstrate offline rollback. |
+
+## Implementation entry
+
+See the [pilot runbook](docs/sdd/pilot.md) and [task registry](specs/task-registry.json).
+After owner approval of the setup baseline, start P0-T03 (CPU CI), then
+P2-T01 (vLLM smoke test). P0-T04 accompanies that first P2 PR and P0-T05
+records pilot observations. Neither full SpecOps migration nor semantic
+SpecGate benchmark improvement blocks implementation.
 
 ## Deep dives after the first milestone
 
