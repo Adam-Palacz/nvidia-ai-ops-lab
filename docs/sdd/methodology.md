@@ -37,3 +37,10 @@ sessions, every non-trivial feature or experiment follows a lightweight
   slice (spec → code → test → log) over starting parallel partial setups.
 - **Secrets stay out of Git.** Cluster tokens, kubeconfigs, Tailscale auth
   keys, and API keys are injected at runtime only.
+
+## Pilot extension
+
+For P0–P3 use the [task registry](../../specs/task-registry.json) and the
+[pilot runbook](pilot.md). Task IDs link approved requirements to PR evidence.
+SpecGate checks the pinned baseline and collects deterministic evidence.
+Keep hardware acceptance tests and independent owner review separate.
