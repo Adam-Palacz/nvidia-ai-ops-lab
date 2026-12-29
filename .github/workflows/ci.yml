@@ -84,6 +84,18 @@ jobs:
             exit 1
           fi
           echo "PASS: markdown checker rejected a broken link"
+      - name: Markdown checker rejects a broken link with title and ignores code examples
+        run: |
+          tmp="$(mktemp -d)"
+          printf '[broken](does-not-exist.md "Title")\n' > "$tmp/bad-title.md"
+          if python3 .github/scripts/check_markdown_links.py "$tmp"; then
+            echo "FAIL: markdown checker accepted a broken link with title" >&2
+            exit 1
+          fi
+          rm "$tmp/bad-title.md"
+          printf 'Inline `[example](missing.md)`\n\n```markdown\n[fenced](missing.md)\n```\n' > "$tmp/code-only.md"
+          python3 .github/scripts/check_markdown_links.py "$tmp"
+          echo "PASS: markdown checker handled titled links and code examples"
       - name: bash -n rejects a syntax error
         run: |
           tmp="$(mktemp -d)"

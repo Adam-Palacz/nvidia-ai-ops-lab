@@ -22,9 +22,14 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-# Inline link/image target: `[text](target)` or `![alt](target)`. The target is
-# everything up to whitespace or a closing parenthesis; `<target>` is unwrapped.
-_LINK_RE = re.compile(r"!?\[[^\]]*\]\(\s*<?(?P<target>[^)>\s]+)>?\s*\)")
+# Inline link/image target: `[text](target)` or `[text](target "title")` (and
+# `![alt](...)`). The target is everything up to whitespace or a closing
+# parenthesis; `<target>` is unwrapped and optional link titles are allowed.
+_LINK_RE = re.compile(
+    r"!?\[[^\]]*\]\(\s*<?(?P<target>[^)>\s]+)>?(?:\s+(?:\"[^\"]*\"|'[^']*'|\([^)]*\)))?\s*\)"
+)
+_FENCE_OPEN_RE = re.compile(r"^\s{0,3}(`{3,}|~{3,})")
+_INLINE_CODE_RE = re.compile(r"(`+)(?!`)(.*?)(?<!`)\1(?!`)", re.DOTALL)
 
 _EXTERNAL_PREFIXES = (
     "http://",
@@ -60,6 +65,45 @@ def github_anchor(heading_text: str) -> str:
     return text
 
 
+def strip_fenced_code(text: str) -> str:
+    """Remove fenced code blocks (``` or ~~~) so code examples are ignored."""
+    out: list[str] = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        if not fence_char:
+            open_match = _FENCE_OPEN_RE.match(line)
+            if open_match:
+                fence = open_match.group(1)
+                rest = line[open_match.end() :]
+                if not (fence[0] == "`" and "`" in rest):
+                    fence_char = fence[0]
+                    fence_len = len(fence)
+                    out.append("")
+                    continue
+            out.append(line)
+        else:
+            stripped = line.lstrip(" ")
+            indent = len(line) - len(stripped)
+            rstripped = stripped.rstrip()
+            if (
+                indent <= 3
+                and len(rstripped) >= fence_len
+                and set(rstripped) == {fence_char}
+            ):
+                fence_char = ""
+                fence_len = 0
+            out.append("")
+    return "\n".join(out)
+
+
+def strip_code(text: str) -> str:
+    """Remove fenced code blocks and inline code spans before link extraction."""
+    without_fences = strip_fenced_code(text)
+    paragraphs = without_fences.split("\n\n")
+    return "\n\n".join(_INLINE_CODE_RE.sub("", para) for para in paragraphs)
+
+
 def collect_anchors(md_path: Path) -> dict[str, str]:
     """Return a mapping of generated anchor -> heading line for a Markdown file.
 
@@ -68,10 +112,10 @@ def collect_anchors(md_path: Path) -> dict[str, str]:
     counts: Counter[str] = Counter()
     anchors: dict[str, str] = {}
     try:
-        lines = md_path.read_text(encoding="utf-8").splitlines()
+        raw = md_path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError):
         return anchors
-    for line in lines:
+    for line in strip_fenced_code(raw).splitlines():
         match = re.match(r"^\s{0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
         if not match:
             continue
@@ -90,7 +134,7 @@ def check_file(md_path: Path, root: Path) -> list[str]:
     """Validate every relative link in a single Markdown file."""
     errors: list[str] = []
     try:
-        content = md_path.read_text(encoding="utf-8")
+        content = strip_code(md_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeDecodeError):
         return errors
 
