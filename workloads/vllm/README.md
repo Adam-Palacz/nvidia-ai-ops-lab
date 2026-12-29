@@ -9,6 +9,7 @@ benchmark (P2-T02/P2-T03) follows later.
 | Component | Pin |
 |---|---|
 | Model | `Qwen/Qwen2.5-0.5B-Instruct` @ `7ae557604adf67be50417f59c2c2f167def9a775` |
+| Tokenizer | Same HF revision `7ae557604adf67be50417f59c2c2f167def9a775` (loaded with model) |
 | dtype | `bfloat16` |
 | vLLM | `0.36.0` |
 | torch | `2.14.0+cu130` |
@@ -33,6 +34,15 @@ Or run `./serve.sh`. The server binds `0.0.0.0`.
 
 ```bash
 python3 client.py --base http://localhost:8000 --model Qwen/Qwen2.5-0.5B-Instruct
+```
+
+## Client unit test (CPU-only)
+
+Validates SSE parsing, request payload fields, and empty-stream error handling
+against a local mock HTTP server (no GPU or vLLM process required):
+
+```bash
+python3 -m unittest discover -s workloads/vllm -v
 ```
 
 ## WSL2 mirrored-networking note
