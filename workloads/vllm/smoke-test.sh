@@ -5,7 +5,7 @@
 # The readiness probe uses /v1/models (returns 200 once the engine is ready).
 # Override the endpoint if needed, e.g. for WSL2 mirrored networking:
 #   BASE_URL=http://<wsl-ip>:8000 bash smoke-test.sh
-set -uo pipefail
+set -euo pipefail
 
 cd "$(dirname "$0")"
 

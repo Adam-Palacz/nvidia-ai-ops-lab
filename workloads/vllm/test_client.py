@@ -115,6 +115,18 @@ class ClientStreamTests(unittest.TestCase):
 
         self.assertIn("FAIL: no completion tokens received", str(ctx.exception))
 
+    def test_truncated_stream_without_done_raises_system_exit(self) -> None:
+        events = [
+            'data: {"choices": [{"delta": {"content": "Partial answer"}}]}',
+        ]
+
+        with _mock_server(events) as (base, _):
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit) as ctx:
+                    client.stream_completion(base, "Qwen/Qwen2.5-0.5B-Instruct")
+
+        self.assertIn("FAIL: stream ended before [DONE]", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main()

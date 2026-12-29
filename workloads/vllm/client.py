@@ -36,6 +36,7 @@ def stream_completion(base: str, model: str) -> None:
 
     n_tokens = 0
     out: list[str] = []
+    saw_done = False
 
     with urllib.request.urlopen(req, timeout=180) as resp:
         print(f"HTTP {resp.status}", file=sys.stderr)
@@ -45,6 +46,7 @@ def stream_completion(base: str, model: str) -> None:
                 continue
             data = line[len("data:"):].strip()
             if data == "[DONE]":
+                saw_done = True
                 break
             chunk = json.loads(data)
             delta = chunk["choices"][0].get("delta", {})
@@ -58,6 +60,9 @@ def stream_completion(base: str, model: str) -> None:
     print()
     text = "".join(out)
     print(f"\n[client] tokens={n_tokens} text={text!r}", file=sys.stderr)
+
+    if not saw_done:
+        raise SystemExit("FAIL: stream ended before [DONE]")
 
     if not text:
         raise SystemExit("FAIL: no completion tokens received")
