@@ -74,7 +74,9 @@ python3 workloads/vllm/benchmark.py \
 ```
 
 Raw per-run output from the `2027-01-02` RTX 5070 run is committed in
-[`results/p2-t02-20270102.json`](results/p2-t02-20270102.json).
+[`results/p2-t02-20270102.json`](results/p2-t02-20270102.json). See
+[`RESULTS.md`](RESULTS.md) for the full `P2-T03` analysis, measurement
+boundaries, observed trade-off, and follow-up tests.
 
 ## WSL2 mirrored-networking note
 

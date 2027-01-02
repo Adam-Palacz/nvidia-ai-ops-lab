@@ -15,6 +15,7 @@ for new entries.
 | [EX-004](#ex-004--cross-node-pytorch-all_reduce-gloo-vs-nccl) | 2026-09-25 | 02 | Cross-node PyTorch `all_reduce` (Gloo vs. NCCL) | PASS (Gloo) / BLOCKED (NCCL) |
 | [EX-005](#ex-005--wan-live-health-check--kuberay-cluster-verification) | 2026-11-26 | 02 | Cross-continent WAN health check & KubeRay cluster status | PASS |
 | [EX-006](#ex-006--heterogeneous-ray-task-scheduling-jetson--rtx) | 2026-11-26 | 02 | Heterogeneous Ray task scheduling (`JETSON` + `RTX`) over WAN | PASS |
+| [EX-007](#ex-007--single-gpu-vllm-benchmark-concurrency-1-vs-4-on-rtx-5070) | 2027-01-02 | P2 | Single-GPU vLLM benchmark (`c=1` vs `c=4`, 3×100 req) on RTX 5070 | PASS |
 
 ---
 
@@ -168,4 +169,32 @@ PASS: JETSON and RTX tasks ran on different nodes
 - Custom Ray resource tags (`{"JETSON": 1}` and `{"RTX": 1}`) reliably route tasks across ARM64 Tegra and AMD64 WSL2 GPU nodes even over a ~324 ms WAN Tailscale underlay.
 - Both pods expose their respective GPU (`Orin (nvgpu)` and `NVIDIA GeForce RTX 5070 Laptop GPU`) via the `nvidia` `RuntimeClass`.
 - Next step: run a real multi-stage workload (e.g., preprocessing/scoring or fine-tuning pipeline) and write `SPEC-001`.
+
+---
+
+## EX-007 — Single-GPU vLLM Benchmark (Concurrency 1 vs. 4 on RTX 5070)
+
+- **Date:** 2027-01-02
+- **Phase / Task:** P2 / `P2-T02`, `P2-T03` (`NV-008`, `NV-009`)
+- **Status:** PASS
+- **Environment:**
+  - Host: `apailegion` (Legion WSL2, AMD64, standalone)
+  - GPU / Driver: RTX 5070 Laptop GPU (8151 MiB, 55 W cap, `sm_120`), KMD `617.71` / CUDA UMD `13.4`
+  - Stack: `vLLM 0.36.0`, `torch 2.14.0+cu130`, `Qwen/Qwen2.5-0.5B-Instruct` @ `7ae557604adf67be50417f59c2c2f167def9a775` (`bfloat16`, `--max-model-len 1024`, `--no-enable-prefix-caching`)
+- **Artifacts:** [workloads/vllm/RESULTS.md](../../workloads/vllm/RESULTS.md),
+  [workloads/vllm/results/p2-t02-20270102.json](../../workloads/vllm/results/p2-t02-20270102.json)
+
+### Measured Summary (3 × 100 requests per concurrency, 125 in / 64 out, 0/600 errors)
+
+| Concurrency | Mean Output tokens/s | Mean TTFT p50 / p95 (ms) | Mean E2E p95 (ms) | Peak VRAM (MiB) |
+|---:|---:|---:|---:|---:|
+| 1 | 134.38 | 45.86 / 73.64 | 579.50 | 6108 |
+| 4 | **474.94** (**3.53×**) | 89.74 / 139.47 | 633.77 (+9.4%) | 6092 |
+
+### Key Takeaways & Next Action
+
+- Moving from `c=1` to `c=4` delivered **3.53×** aggregate output throughput (88.4% scaling efficiency) with only **+9.4%** E2E p95 latency increase, at the cost of ~**1.9–2.0×** TTFT due to prefill/scheduling contention without prefix caching.
+- Peak VRAM stayed flat because vLLM preallocates its 5,248-block (`3.84 GiB`) PagedAttention KV cache pool at startup.
+- Next milestone: **P3** (`P3-T01` and `P3-T02` controlled Kubernetes failure/recovery drills).
+
 
