@@ -16,6 +16,7 @@ for new entries.
 | [EX-005](#ex-005--wan-live-health-check--kuberay-cluster-verification) | 2026-11-26 | 02 | Cross-continent WAN health check & KubeRay cluster status | PASS |
 | [EX-006](#ex-006--heterogeneous-ray-task-scheduling-jetson--rtx) | 2026-11-26 | 02 | Heterogeneous Ray task scheduling (`JETSON` + `RTX`) over WAN | PASS |
 | [EX-007](#ex-007--single-gpu-vllm-benchmark-concurrency-1-vs-4-on-rtx-5070) | 2027-01-02 | P2 | Single-GPU vLLM benchmark (`c=1` vs `c=4`, 3×100 req) on RTX 5070 | PASS |
+| [EX-008](#ex-008--p3-t01-gpu-scheduling-failure-and-recovery-drill) | 2027-01-02 | P3 | P3-T01: GPU scheduling failure (`2 > 1` GPU) & recovery drill on K3s | PASS |
 
 ---
 
@@ -196,5 +197,23 @@ PASS: JETSON and RTX tasks ran on different nodes
 - Moving from `c=1` to `c=4` delivered **3.53×** aggregate output throughput (88.4% scaling efficiency) with only **+9.4%** E2E p95 latency increase, at the cost of ~**1.9–2.0×** TTFT due to prefill/scheduling contention without prefix caching.
 - Peak VRAM stayed flat because vLLM preallocates its 5,248-block (`3.84 GiB`) PagedAttention KV cache pool at startup.
 - Next milestone: **P3** (`P3-T01` and `P3-T02` controlled Kubernetes failure/recovery drills).
+
+---
+
+## EX-008 — P3-T01 GPU Scheduling Failure and Recovery Drill
+
+- **Date:** 2027-01-02
+- **Phase / Task:** P3 / `P3-T01` (`NV-010`)
+- **Status:** PASS
+- **Environment:** K3s two-node cluster (`adamp` + `apailegion`, `Allocatable: nvidia.com/gpu: 1`, `Allocated: 0` after removing idle `nvidia-lab-ray`)
+- **Artifacts:** [docs/incidents/p3-t01-gpu-scheduling.md](../incidents/p3-t01-gpu-scheduling.md),
+  [k8s/incidents/p3-t01-gpu-scheduling.yaml](../../k8s/incidents/p3-t01-gpu-scheduling.yaml)
+
+### Key Takeaways
+
+- Healthy control (`1` GPU) and post-fix recovery both passed (`CUDA device test: PASSED` on RTX 5070 Laptop GPU).
+- Injecting `nvidia.com/gpu: 2` triggered `FailedScheduling: 0/2 nodes are available: 1 Insufficient nvidia.com/gpu, 1 node(s) didn't match Pod's node affinity/selector ... 2 Preemption is not helpful for scheduling`.
+- Disposable `p3-lab` namespace removed cleanly after recovery verification.
+
 
 
