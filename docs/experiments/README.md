@@ -17,6 +17,7 @@ for new entries.
 | [EX-006](#ex-006--heterogeneous-ray-task-scheduling-jetson--rtx) | 2026-11-26 | 02 | Heterogeneous Ray task scheduling (`JETSON` + `RTX`) over WAN | PASS |
 | [EX-007](#ex-007--single-gpu-vllm-benchmark-concurrency-1-vs-4-on-rtx-5070) | 2027-01-02 | P2 | Single-GPU vLLM benchmark (`c=1` vs `c=4`, 3×100 req) on RTX 5070 | PASS |
 | [EX-008](#ex-008--p3-t01-gpu-scheduling-failure-and-recovery-drill) | 2027-01-02 | P3 | P3-T01: GPU scheduling failure (`2 > 1` GPU) & recovery drill on K3s | PASS |
+| [EX-009](#ex-009--p3-t02-service-routing-failure-and-recovery-drill) | 2027-01-02 | P3 | P3-T02: Service routing failure (unmatched selector / empty EndpointSlice) & recovery | PASS |
 
 ---
 
@@ -214,6 +215,24 @@ PASS: JETSON and RTX tasks ran on different nodes
 - Healthy control (`1` GPU) and post-fix recovery both passed (`CUDA device test: PASSED` on RTX 5070 Laptop GPU).
 - Injecting `nvidia.com/gpu: 2` triggered `FailedScheduling: 0/2 nodes are available: 1 Insufficient nvidia.com/gpu, 1 node(s) didn't match Pod's node affinity/selector ... 2 Preemption is not helpful for scheduling`.
 - Disposable `p3-lab` namespace removed cleanly after recovery verification.
+
+---
+
+## EX-009 — P3-T02 Service Routing Failure and Recovery Drill
+
+- **Date:** 2027-01-02
+- **Phase / Task:** P3 / `P3-T02` (`NV-011`)
+- **Status:** PASS
+- **Environment:** K3s two-node cluster (`apailegion`, `busybox:1.36` in disposable namespace `p3-routing-lab`)
+- **Artifacts:** [docs/incidents/p3-t02-service-routing.md](../incidents/p3-t02-service-routing.md),
+  [k8s/incidents/p3-t02-service-routing.yaml](../../k8s/incidents/p3-t02-service-routing.yaml)
+
+### Key Takeaways
+
+- Healthy control verified `EndpointSlice/web-svc-4hs6s` (`10.42.2.76:8080`) and `OK: web-backend` via both direct pod IP and `http://web-svc/`.
+- Patching `Service/web-svc` selector to `app=web-backend-typo` left `web-backend` `1/1 Running` and directly reachable (`OK: web-backend`), while emptying `EndpointSlice` (`<unset>`) and timing out `http://web-svc/` (`exit=1`).
+- Restoring `app=web-backend` repopulated `EndpointSlice` (`10.42.2.76:8080`) and restored `http://web-svc/`; `p3-routing-lab` deleted cleanly afterward.
+
 
 
 
