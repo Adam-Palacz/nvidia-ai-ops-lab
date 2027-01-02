@@ -13,4 +13,5 @@ exec "$VLLM_BIN" serve "$MODEL" \
   --max-model-len 1024 \
   --gpu-memory-utilization 0.9 \
   --host 0.0.0.0 \
-  --port 8000
+  --port 8000 \
+  "$@"
